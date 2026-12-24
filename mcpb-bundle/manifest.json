@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "syncedge-aave-mcp",
+  "display_name": "SyncEdge Aave V3 Liquidation Risk Radar",
+  "version": "1.0.0",
+  "description": "Aave V3 liquidation-risk snapshots for AI agents on Base, Ethereum, Arbitrum.",
+  "long_description": "Screens Aave V3 liquidation risk through two Apify Actors (Standard and Premium) exposed as MCP tools: scan_aave_liquidations and scan_aave_liquidations_premium. Supports at-risk watchlist, wallet lookup, price-shock heatmaps, market summary, CSV export and change alerts. Rows carry healthFactor, riskBand, collateral/debt legs plus freshness fields (dataAsOf, ageSeconds). Billed pay-per-event to your own Apify account; informational telemetry, not financial advice.",
+  "author": {
+    "name": "SyncEdge Solutions",
+    "url": "https://apify.com/syncedge_solutions"
+  },
+  "homepage": "https://github.com/SyncCode2017/syncedge-aave-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SyncCode2017/syncedge-aave-mcp"
+  },
+  "license": "MIT",
+  "keywords": ["mcp", "apify", "aave", "defi", "liquidation", "health-factor", "base", "ethereum", "arbitrum"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "npx",
+      "args": ["-y", "syncedge-aave-mcp"],
+      "env": {
+        "APIFY_TOKEN": "${user_config.apify_token}"
+      }
+    }
+  },
+  "user_config": {
+    "apify_token": {
+      "type": "string",
+      "title": "Apify API token",
+      "description": "Create one at https://console.apify.com/settings/integrations - Actor runs are billed pay-per-event to this account.",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

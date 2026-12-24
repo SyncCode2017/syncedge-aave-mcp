@@ -37,6 +37,8 @@ const PUBLISHED_TEXT_FILES = [
     'package.json',
     '.env.example',
     'docs/PUBLISHING.md',
+    'mcpb-bundle/manifest.json',
+    'mcpb-bundle/server/index.js',
     'src/index.js',
     'src/server.js',
     'src/actors.js',
@@ -194,6 +196,26 @@ test('the README carries a copy-pasteable agent system prompt', () => {
     }
     assert.ok(snippet.includes('not financial advice'))
     assert.ok(snippet.includes('dataAsOf'))
+})
+
+test('the MCPB bundle manifest tracks package.json and the registry metadata', () => {
+    const bundle = JSON.parse(read('mcpb-bundle/manifest.json'))
+
+    assert.equal(bundle.manifest_version, '0.3')
+    assert.equal(bundle.name, pkg.name)
+    assert.equal(bundle.version, pkg.version)
+    assert.equal(bundle.description, SERVER_JSON.description)
+    assert.equal(bundle.license, pkg.license)
+    assert.equal(bundle.server.type, 'node')
+    assert.ok(exists(path.join('mcpb-bundle', bundle.server.entry_point)), 'the bundle entry_point file is missing')
+    assert.deepEqual(bundle.server.mcp_config.args, ['-y', pkg.name])
+    assert.equal(bundle.server.mcp_config.env.APIFY_TOKEN, '${user_config.apify_token}')
+    assert.equal(bundle.user_config.apify_token.required, true)
+    assert.equal(bundle.user_config.apify_token.sensitive, true)
+
+    for (const name of TOOL_NAMES) {
+        assert.ok(bundle.long_description.includes(name), `the bundle description does not mention ${name}`)
+    }
 })
 
 test('the registry manifests and the operator docs are present', () => {
