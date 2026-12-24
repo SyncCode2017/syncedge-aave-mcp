@@ -190,10 +190,15 @@ syncedge-aave-mcp: APIFY_TOKEN is not set. Create a token at https://console.api
 
 ## No-install alternatives
 
-If you would rather not run a local MCP server, the same two Actors expose a hosted MCP endpoint through Apify Standby (path `/mcp`) and can be called as ordinary Actors with the Apify MCP server. See the Actor READMEs for the Standby URL and `call-actor` examples:
+If you would rather not run a local MCP server, both Actors are Standby Actors: each exposes a hosted MCP endpoint at `/mcp` of its **Server interface URL** (shown in the Actor console on Apify, and in the `apify push` output). Authenticate with `Authorization: Bearer <APIFY_TOKEN>`. The Standard endpoint answers on:
 
-- [Standard edition README](https://github.com/SyncCode2017/liquidation-bot-SVR/blob/main/apify-actor/actor/README.md)
-- [Premium edition README](https://github.com/SyncCode2017/liquidation-bot-SVR/blob/main/apify-actor/premium-overrides/README.md)
+- `https://syncedge-solutions--aave-v3-multichain-liquidation-risk-radar.apify.actor/mcp` — billed per `tool-call` event ($0.01 Standard / $0.04 Premium) rather than per row
+
+The hosted tools are `get_at_risk_positions`, `get_wallet_health`, `get_liquidation_heatmap`, `get_market_summary` and `get_recent_alerts`, each taking an optional `chain`. You can also call either Actor as an ordinary Apify Actor from the Apify MCP server (`call-actor`), or schedule it. Store pages, with full usage docs:
+
+- [Aave V3 Multichain Liquidation Risk Radar (Standard, 60 s)](https://apify.com/syncedge_solutions/aave-v3-multichain-liquidation-risk-radar)
+- [Aave V3 Multichain Liquidation Risk Radar — Premium (15 s)](https://apify.com/syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium)
+
 
 ## Development
 
