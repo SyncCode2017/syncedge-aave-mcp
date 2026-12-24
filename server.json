@@ -1,0 +1,31 @@
+{
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "io.github.SyncCode2017/syncedge-aave-mcp",
+    "title": "SyncEdge Aave V3 Liquidation Risk",
+    "description": "Aave V3 liquidation-risk snapshots for AI agents on Base, Ethereum, Arbitrum.",
+    "version": "1.0.0",
+    "websiteUrl": "https://apify.com/syncedge_solutions",
+    "repository": {
+        "url": "https://github.com/SyncCode2017/syncedge-aave-mcp",
+        "source": "github"
+    },
+    "packages": [
+        {
+            "registryType": "npm",
+            "identifier": "syncedge-aave-mcp",
+            "version": "1.0.0",
+            "runtimeHint": "npx",
+            "transport": {
+                "type": "stdio"
+            },
+            "environmentVariables": [
+                {
+                    "name": "APIFY_TOKEN",
+                    "description": "Apify personal API token (Apify Console -> Settings -> API & Integrations). The tools run pay-per-event Apify Actors on this account.",
+                    "isRequired": true,
+                    "isSecret": true
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,71 @@
+# syncedge-aave-mcp
+
+> MCP server with two Aave V3 liquidation-risk tools for AI agents. Each tool runs
+> a pay-per-event Apify Actor and returns compact, fresh borrower-risk rows for
+> one chain per call (Base, Ethereum or Arbitrum). Read-only telemetry from
+> public on-chain data — never financial advice.
+
+## Install
+
+Run with any MCP stdio client (Claude Desktop, Claude Code, Cursor, VS Code, ...):
+
+    npx -y syncedge-aave-mcp
+
+Environment:
+
+- `APIFY_TOKEN` (required, secret): Apify personal API token from
+  https://console.apify.com/settings/integrations — the Actor runs are billed
+  pay-per-event to this account.
+
+Repository: https://github.com/SyncCode2017/syncedge-aave-mcp
+npm: https://www.npmjs.com/package/syncedge-aave-mcp
+
+## Tools
+
+- `scan_aave_liquidations` — Aave V3 liquidation-risk snapshot, 60 s refresh,
+  standard per-event prices. Use for dashboards, research, screening and
+  periodic checks.
+  Actor: syncedge_solutions/aave-v3-multichain-liquidation-risk-radar
+  https://apify.com/syncedge_solutions/aave-v3-multichain-liquidation-risk-radar
+- `scan_aave_liquidations_premium` — same modes and rows, 15 s refresh, 4x the
+  per-event prices. Use only for live alerting or time-sensitive automation.
+  Actor: syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium
+  https://apify.com/syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium
+
+## Arguments (both tools)
+
+- `mode`: atRisk (default) | wallets | heatmap | summary | export | alerts
+- `chain`: base (default) | ethereum | arbitrum
+- `maxHealthFactor`: 1..3, atRisk upper bound (default 1.25)
+- `minDebtUsd`: atRisk minimum total debt in USD (Actor default 1000)
+- `maxResults`: 1..5000, row and cost cap for atRisk/export (wrapper default 20)
+- `walletAddresses`: wallets mode, up to 500 EVM addresses
+- `heatmapAsset`: heatmap mode, asset symbol to shock (e.g. WETH, USDC, cbBTC)
+- `heatmapShocksPct`: heatmap mode, up to 20 values between -50 and 0
+- `alertTypes`: alerts mode, hf_below_threshold | became_liquidatable | entered_watchlist
+- `alertsWindowMinutes`: alerts mode, 1..60, first-run lookback
+- `alertsSince`: alerts mode, ISO-8601 timestamp override
+
+## Example
+
+    {"name": "scan_aave_liquidations", "arguments": {"chain": "base", "mode": "atRisk", "maxHealthFactor": 1.1, "minDebtUsd": 5000, "maxResults": 10}}
+
+Returns JSON: tool, actor, runId, status, totalItems, returnedItems, items[],
+summary (the Actor's OUTPUT run summary), and truncated/note when rows were
+trimmed to fit the context window.
+
+## Result fields
+
+Position/alert rows: chain, protocol, address, healthFactor, riskBand,
+totalCollateralUsd, totalDebtUsd, ltvPct, collateral[], debt[], dataAsOf,
+ageSeconds (alert rows add alertType, threshold, previousHealthFactor,
+previousRiskBand). Heatmap rows: asset, shockPct, liquidatableDebtUsd,
+newlyLiquidatableDebtUsd, liquidatableBorrowers, newlyLiquidatableBorrowers.
+Summary rows: borrowersWithDebt, totalDebtUsd, totalCollateralUsd, bands.
+
+## Pricing (USD, pay-per-event)
+
+Standard: 0.005 per atRisk position, 0.01 per wallet lookup, 0.05 per summary,
+0.25 per heatmap snapshot, 0.05 per alert, 2.00 per 5,000-row export page.
+Premium: 0.02, 0.04, 0.20, 1.00, 0.20, 2.00 respectively.
+Errors, empty results and empty alert scans are never charged.

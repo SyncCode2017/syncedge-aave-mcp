@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# local secrets — never commit a real token
+.env
+.env.*
+!.env.example
+
+# logs and editor / OS noise
+*.log
+npm-debug.log*
+.DS_Store
+.idea/
+.vscode/
+
+# local scratch
+coverage/
+tmp/
+*.tgz

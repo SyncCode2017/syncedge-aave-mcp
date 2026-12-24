@@ -1,0 +1,22 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+# Deploy target: stdio MCP server started with `npx -y syncedge-aave-mcp`.
+
+startCommand:
+  type: stdio
+  configSchema:
+    # JSON Schema describing the configuration options for the MCP.
+    type: object
+    required:
+      - apifyToken
+    properties:
+      apifyToken:
+        type: string
+        description: Your Apify personal API token (Apify Console -> Settings -> API & Integrations). The tools run pay-per-event Aave Actors on this account.
+  commandFunction:
+    # Produces the CLI command that starts the MCP server on stdio.
+    |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', 'syncedge-aave-mcp'],
+      env: { APIFY_TOKEN: config.apifyToken }
+    })
