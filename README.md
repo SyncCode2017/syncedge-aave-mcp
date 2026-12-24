@@ -200,6 +200,42 @@ The hosted tools are `get_at_risk_positions`, `get_wallet_health`, `get_liquidat
 - [Aave V3 Multichain Liquidation Risk Radar — Premium (15 s)](https://apify.com/syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium)
 
 
+## For AI Agents — System Prompt Snippet
+
+Paste this into the system prompt of an agent that has this server connected (or point the agent at [llms.txt](./llms.txt)):
+
+```text
+You can screen Aave V3 liquidation risk on Base, Ethereum and Arbitrum with two tools.
+
+Tools
+- scan_aave_liquidations: snapshot 60-75 s old, standard price. Default choice.
+- scan_aave_liquidations_premium: same rows, snapshot 15-30 s old, 4x the price. Use it only
+  for live alerting or when the user explicitly needs sub-minute freshness.
+
+Arguments (both tools): one chain per call - chain = base | ethereum | arbitrum (default base);
+mode = atRisk | wallets | heatmap | summary | export | alerts (default atRisk).
+
+How to answer common questions
+- "Who is close to liquidation on <chain>?" -> mode=atRisk, chain, maxHealthFactor (e.g. 1.1),
+  minDebtUsd (e.g. 10000), maxResults (default 10-20).
+- "Is 0x... at risk?" -> mode=wallets, chain, walletAddresses=[...].
+- "What happens if ETH / cbBTC drops 10%?" -> mode=heatmap, chain, heatmapAsset, heatmapShocksPct=[-10].
+- "How big is the risk pool?" -> mode=summary, chain.
+- "What changed since last check?" -> mode=alerts, chain, alertTypes=["became_liquidatable",
+  "hf_below_threshold"].
+
+Rules
+- Always report healthFactor, riskBand and the freshness fields dataAsOf and ageSeconds with any
+  number you quote. Risk bands: liquidatable (HF < 1.0), critical (< 1.05), warning (< 1.10),
+  watch (< 1.25), healthy.
+- Coverage is the at-risk watchlist only (HF 0.10-1.30, debt >= $50), one chain per call. In wallets
+  mode, "not found" means "outside the watchlist", NOT "safe".
+- The data is delayed, sanitized telemetry from public on-chain data. It is not financial advice:
+  report findings, never tell the user to trade or to liquidate someone.
+- Every row or snapshot is billed pay-per-event to the user's own Apify account. Keep maxResults
+  small (20 or fewer unless the user asks for more) and never loop the tools to hunt for data.
+```
+
 ## Development
 
 Node.js ≥ 20, CommonJS, no build step.

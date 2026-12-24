@@ -185,6 +185,17 @@ test('tool descriptions read like a manual and stay inside client limits', () =>
     assert.ok(TOOL_DEFINITIONS[1].description.includes('4x'), 'the premium tool must state its 4x price')
 })
 
+test('the README carries a copy-pasteable agent system prompt', () => {
+    assert.ok(README.includes('## For AI Agents — System Prompt Snippet'), 'README.md needs the agent system-prompt section')
+    const snippet = README.split('## For AI Agents — System Prompt Snippet')[1] || ''
+    assert.ok(snippet.includes('```text'), 'the snippet should be a fenced text block')
+    for (const name of TOOL_NAMES) {
+        assert.ok(snippet.includes(name), `the system prompt does not mention ${name}`)
+    }
+    assert.ok(snippet.includes('not financial advice'))
+    assert.ok(snippet.includes('dataAsOf'))
+})
+
 test('the registry manifests and the operator docs are present', () => {
     assert.match(SMITHERY, /startCommand:/)
     assert.match(SMITHERY, /type: stdio/)
