@@ -17,3 +17,6 @@ npm-debug.log*
 coverage/
 tmp/
 *.tgz
+
+# local-only operator docs — kept out of the public repo and the npm tarball
+docs/

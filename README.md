@@ -265,7 +265,7 @@ The server version is read from `package.json`. `npm test` includes a publish gu
 
 ## Publishing
 
-Registry metadata lives in this repo: `server.json` (official MCP registry), `smithery.yaml` (Smithery), `glama.json` (Glama), `mcpb-bundle/` (an MCP Bundle that shells out to the npm package) and `llms.txt`. Release steps, including the commands that need your own logins (`npm publish`, `mcp-publisher`), are in [docs/PUBLISHING.md](./docs/PUBLISHING.md).
+Registry metadata lives in this repo: `server.json` (official MCP registry), `smithery.yaml` (Smithery), `glama.json` (Glama), `mcpb-bundle/` (an MCP Bundle that shells out to the npm package) and `llms.txt`. Release steps, including the commands that need your own logins (`npm publish`, `mcp-publisher`), are kept in a local-only operator runbook that is not part of this repository.
 
 ## Disclaimer
 

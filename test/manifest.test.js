@@ -23,7 +23,14 @@ const LLMS = read('llms.txt')
 const SERVER_JSON = JSON.parse(read('server.json'))
 const SMITHERY = read('smithery.yaml')
 const GLAMA = JSON.parse(read('glama.json'))
-const PUBLISHING = read('docs/PUBLISHING.md')
+
+/**
+ * The release runbook is a local-only operator file: it is gitignored and never
+ * published, so a fresh clone does not have it. Read it when it is present and
+ * skip the runbook checks when it is not.
+ */
+const PUBLISHING_PATH = 'docs/PUBLISHING.md'
+const PUBLISHING = exists(PUBLISHING_PATH) ? read(PUBLISHING_PATH) : null
 
 const TOOL_NAMES = TOOL_DEFINITIONS.map((tool) => tool.name)
 
@@ -36,7 +43,6 @@ const PUBLISHED_TEXT_FILES = [
     'glama.json',
     'package.json',
     '.env.example',
-    'docs/PUBLISHING.md',
     'mcpb-bundle/manifest.json',
     'mcpb-bundle/server/index.js',
     'src/index.js',
@@ -218,15 +224,23 @@ test('the MCPB bundle manifest tracks package.json and the registry metadata', (
     }
 })
 
-test('the registry manifests and the operator docs are present', () => {
+test('the registry manifests are present and the operator runbook stays local-only', () => {
     assert.match(SMITHERY, /startCommand:/)
     assert.match(SMITHERY, /type: stdio/)
     assert.match(SMITHERY, /apifyToken/)
     assert.match(SMITHERY, /syncedge-aave-mcp/)
     assert.match(SMITHERY, /APIFY_TOKEN/)
     assert.ok(Array.isArray(GLAMA.maintainers) && GLAMA.maintainers.includes('SyncCode2017'))
-    for (const step of ['npm publish --access public', 'mcp-publisher validate', 'mcp-publisher login github', 'mcp-publisher publish']) {
-        assert.ok(PUBLISHING.includes(step), `docs/PUBLISHING.md is missing "${step}"`)
+
+    // docs/ is gitignored and never published: nothing in the repo may point at it.
+    assert.match(read('.gitignore'), /^docs\/$/m, '.gitignore must ignore docs/')
+    for (const file of PUBLISHED_TEXT_FILES) {
+        assert.ok(!read(file).includes('docs/PUBLISHING.md'), `${file} links the local-only runbook`)
     }
-    assert.ok(README.includes('docs/PUBLISHING.md'))
+
+    if (PUBLISHING) {
+        for (const step of ['npm publish --access public', 'mcp-publisher validate', 'mcp-publisher login github', 'mcp-publisher publish']) {
+            assert.ok(PUBLISHING.includes(step), `docs/PUBLISHING.md is missing "${step}"`)
+        }
+    }
 })
