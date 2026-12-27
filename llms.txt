@@ -69,3 +69,18 @@ Standard: 0.005 per atRisk position, 0.01 per wallet lookup, 0.05 per summary,
 0.25 per heatmap snapshot, 0.05 per alert, 2.00 per 5,000-row export page.
 Premium: 0.02, 0.04, 0.20, 1.00, 0.20, 2.00 respectively.
 Errors, empty results and empty alert scans are never charged.
+
+## Examples (no MCP client needed)
+
+- examples/README.md — shared setup, risk-band table, prices, watchlist coverage
+- examples/aave_risk_radar_agent.py — both tools as LangChain/LlamaIndex tools plus a
+  CLI with an offline --dry-run mode and a --fail-on-critical CI gate
+- examples/eliza/aave-risk-radar-plugin.js — ElizaOS plugin, action
+  SCAN_AAVE_LIQUIDATION_RISK
+- examples/n8n/aave-liquidation-risk-radar.json — 5-minute schedule that posts new
+  alerts to Slack or Discord, capped by maxTotalChargeUsd
+- examples/make/README.md — the same scenario built module by module in Make.com
+
+Risk bands on every row: liquidatable (HF < 1.0), critical (1.0-1.1), warning
+(1.1-1.25), watch (1.25-1.5), healthy (>= 1.5). Coverage is the at-risk watchlist
+only (HF 0.10-1.30, debt >= $50): "not found" is not the same as "safe".

@@ -1,0 +1,275 @@
+{
+  "name": "Aave V3 liquidation radar -> chat alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "b1c0a1e0-0001-4000-8000-000000000002",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-actor",
+              "name": "actor",
+              "value": "syncedge_solutions~aave-v3-multichain-liquidation-risk-radar",
+              "type": "string"
+            },
+            {
+              "id": "cfg-premium",
+              "name": "premiumActor",
+              "value": "syncedge_solutions~aave-v3-multichain-liquidation-risk-radar-premium",
+              "type": "string"
+            },
+            {
+              "id": "cfg-chain",
+              "name": "chain",
+              "value": "base",
+              "type": "string"
+            },
+            {
+              "id": "cfg-rows",
+              "name": "maxResults",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "cfg-charge",
+              "name": "maxChargeUsd",
+              "value": 0.5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-hf",
+              "name": "hfBelow",
+              "value": 1.15,
+              "type": "number"
+            },
+            {
+              "id": "cfg-format",
+              "name": "notifyFormat",
+              "value": "slack",
+              "type": "string"
+            },
+            {
+              "id": "cfg-hook",
+              "name": "notifyWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/REPLACE/REPLACE",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1c0a1e0-0001-4000-8000-000000000001",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/{{ $json.actor }}/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "clean",
+              "value": "true"
+            },
+            {
+              "name": "maxTotalChargeUsd",
+              "value": "={{ $json.maxChargeUsd }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mode: 'alerts', chain: $json.chain, maxResults: $json.maxResults, alertTypes: ['became_liquidatable', 'hf_below_threshold'], alertsWindowMinutes: 60 }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "b1c0a1e0-0001-4000-8000-000000000003",
+      "name": "Apify Aave alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "apify-token",
+          "name": "Apify token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-address",
+              "leftValue": "={{ $json.address }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-hf",
+              "leftValue": "={{ $json.healthFactor }}",
+              "rightValue": "={{ $('Config').first().json.hfBelow }}",
+              "operator": {
+                "type": "number",
+                "operation": "smaller",
+                "singleValue": false
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1c0a1e0-0001-4000-8000-000000000004",
+      "name": "Keep real alerts",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One chat message per run: every newly delivered Aave alert on its own line.\nconst config = $('Config').first().json;\nconst rows = $input.all().map((item) => item.json).filter((row) => row && row.address);\nconst lines = rows.map((row) => {\n  const hf = typeof row.healthFactor === 'number' ? row.healthFactor.toFixed(3) : 'n/a';\n  const debt = typeof row.totalDebtUsd === 'number' ? Math.round(row.totalDebtUsd).toLocaleString('en-US') : 'n/a';\n  return `- ${row.alertType || 'alert'}: ${row.address} on ${row.chain || config.chain} | HF ${hf} | debt $${debt}`;\n});\nconst text = [\n  `Aave V3 liquidation radar: ${rows.length} new alert(s) on ${config.chain}`,\n  ...lines,\n  '',\n  'Source: syncedge_solutions/aave-v3-multichain-liquidation-risk-radar. Heuristic telemetry from public data - not financial advice.',\n].join('\\n');\n\nreturn [\n  {\n    json: {\n      alertCount: rows.length,\n      alerts: rows,\n      message: text,\n      notification: config.notifyFormat === 'discord' ? { content: text } : { text },\n      notifyWebhookUrl: config.notifyWebhookUrl,\n    },\n  },\n];\n"
+      },
+      "id": "b1c0a1e0-0001-4000-8000-000000000005",
+      "name": "Format alert message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.notifyWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.notification) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "b1c0a1e0-0001-4000-8000-000000000006",
+      "name": "Notify webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Apify Aave alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify Aave alerts": {
+      "main": [
+        [
+          {
+            "node": "Keep real alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep real alerts": {
+      "main": [
+        [
+          {
+            "node": "Format alert message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format alert message": {
+      "main": [
+        [
+          {
+            "node": "Notify webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

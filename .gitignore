@@ -18,5 +18,9 @@ coverage/
 tmp/
 *.tgz
 
+# python scratch from examples/
+__pycache__/
+*.pyc
+
 # local-only operator docs — kept out of the public repo and the npm tarball
 docs/

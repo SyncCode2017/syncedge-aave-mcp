@@ -94,7 +94,7 @@ Mode-specific arguments are only forwarded to the Actor for the mode that uses t
 | `alerts` | `alertType` (`hf_below_threshold`, `became_liquidatable`, `entered_watchlist`), `threshold`, `healthFactor`, `previousHealthFactor`, `riskBand`, `previousRiskBand`. | alert row |
 | `export` | Paginated full watchlist export (feature-flagged in the Actor). | 5,000-row page |
 
-Every row carries `dataAsOf` and `ageSeconds`, so the model can state how fresh a number is. Risk bands are `liquidatable` (HF < 1.0), `critical` (< 1.05), `warning` (< 1.10), `watch` (< 1.25) and `healthy`. The source feed is the Aave V3 at-risk watchlist on the selected chain (`coverage.universe = "at-risk-watchlist"`).
+Every row carries `dataAsOf` and `ageSeconds`, so the model can state how fresh a number is. Risk bands are `liquidatable` (HF < 1.0), `critical` (< 1.1), `warning` (< 1.25), `watch` (< 1.5) and `healthy` (≥ 1.5). The source feed is the Aave V3 at-risk watchlist on the selected chain (`coverage.universe = "at-risk-watchlist"`).
 
 ## Results
 
@@ -226,8 +226,8 @@ How to answer common questions
 
 Rules
 - Always report healthFactor, riskBand and the freshness fields dataAsOf and ageSeconds with any
-  number you quote. Risk bands: liquidatable (HF < 1.0), critical (< 1.05), warning (< 1.10),
-  watch (< 1.25), healthy.
+  number you quote. Risk bands: liquidatable (HF < 1.0), critical (< 1.1), warning (< 1.25),
+  watch (< 1.5), healthy (>= 1.5).
 - Coverage is the at-risk watchlist only (HF 0.10-1.30, debt >= $50), one chain per call. In wallets
   mode, "not found" means "outside the watchlist", NOT "safe".
 - The data is delayed, sanitized telemetry from public on-chain data. It is not financial advice:
@@ -235,6 +235,17 @@ Rules
 - Every row or snapshot is billed pay-per-event to the user's own Apify account. Keep maxResults
   small (20 or fewer unless the user asks for more) and never loop the tools to hunt for data.
 ```
+
+## Examples
+
+Runnable integrations that call the same two Actors without an MCP client, all under [`examples/`](./examples/README.md):
+
+- [`examples/aave_risk_radar_agent.py`](./examples/aave_risk_radar_agent.py) — the two tools as LangChain or LlamaIndex agent tools, plus a CLI with an offline `--dry-run` mode and a `--fail-on-critical` CI gate.
+- [`examples/eliza/aave-risk-radar-plugin.js`](./examples/eliza/aave-risk-radar-plugin.js) — an ElizaOS plugin with one action, `SCAN_AAVE_LIQUIDATION_RISK`; wiring steps in [`examples/eliza/README.md`](./examples/eliza/README.md).
+- [`examples/n8n/aave-liquidation-risk-radar.json`](./examples/n8n/aave-liquidation-risk-radar.json) — a 5-minute n8n schedule that posts new liquidation alerts to Slack or Discord, capped by `maxTotalChargeUsd`; import guide in [`examples/n8n/README.md`](./examples/n8n/README.md).
+- [`examples/make/README.md`](./examples/make/README.md) — the same scheduled alerts scenario, built module by module in Make.com.
+
+[`examples/README.md`](./examples/README.md) carries the shared setup, the risk-band table (liquidatable < 1.0, critical < 1.1, warning < 1.25, watch < 1.5, healthy ≥ 1.5), the Standard vs Premium price table and the watchlist coverage caveat.
 
 ## Development
 
@@ -259,6 +270,13 @@ test/
   runner.test.js   fake ApifyClient (dataset page, OUTPUT record, failures)
   format.test.js   trimming and payload cap
   manifest.test.js publishing guard: tools vs README/llms.txt/server.json, secrets
+  examples.test.js guards for examples/: offline dry runs, blueprint JSON, ElizaOS plugin
+examples/
+  README.md                    shared setup, risk bands, prices, coverage
+  aave_risk_radar_agent.py     LangChain / LlamaIndex tools + CLI (offline --dry-run)
+  eliza/                       ElizaOS plugin + how to wire it in
+  n8n/                         scheduled alerts blueprint + import guide
+  make/                        the same scenario, module by module
 ```
 
 The server version is read from `package.json`. `npm test` includes a publish guard that fails if tool names drift between code, README, `llms.txt` and `server.json`, if `server.json` breaks the MCP registry schema limits, or if a secret-looking string appears in any published file.
