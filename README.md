@@ -9,12 +9,16 @@ Every tool call runs the [Aave V3 Multichain Liquidation Risk Radar](https://api
 - MCP registry name: `io.github.SyncCode2017/syncedge-aave-mcp`
 - Machine-readable summary for agents: [llms.txt](./llms.txt)
 
+[![Syncedge Aave V3 Liquidation Risk MCP server](https://mcprush.com/badge/syncedge-aave-v3-liquidation-risk-mcp/card.svg)](https://mcprush.com/to/syncedge-aave-v3-liquidation-risk-mcp?ref=badge)
+
+[![mcprush](https://img.shields.io/endpoint?url=https%3A%2F%2Fmcprush.com%2Fbadge%2Fsyncedge-aave-v3-liquidation-risk-mcp%2Fshields.json)](https://mcprush.com/to/syncedge-aave-v3-liquidation-risk-mcp?ref=badge)
+
 ## Tools
 
-| Tool | Apify Actor | Snapshot age | Price |
-|---|---|---|---|
-| `scan_aave_liquidations` | `syncedge_solutions/aave-v3-multichain-liquidation-risk-radar` | 60–75 s | Standard per-event |
-| `scan_aave_liquidations_premium` | `syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium` | 15–30 s | 4× Standard per-event |
+| Tool                             | Apify Actor                                                            | Snapshot age | Price                 |
+| -------------------------------- | ---------------------------------------------------------------------- | ------------ | --------------------- |
+| `scan_aave_liquidations`         | `syncedge_solutions/aave-v3-multichain-liquidation-risk-radar`         | 60–75 s      | Standard per-event    |
+| `scan_aave_liquidations_premium` | `syncedge_solutions/aave-v3-multichain-liquidation-risk-radar-premium` | 15–30 s      | 4× Standard per-event |
 
 Both tools take the same arguments and return the same row shapes. Prefer `scan_aave_liquidations`; reach for `scan_aave_liquidations_premium` only when sub-minute freshness is worth 4× the price (live liquidation alerting, bots reacting to health-factor moves).
 
@@ -67,32 +71,32 @@ The model calls `scan_aave_liquidations` with `{ "chain": "base", "mode": "atRis
 
 Both tools accept the same arguments; every one is optional **except** `walletAddresses` in `wallets` mode.
 
-| Argument | Type | Notes |
-|---|---|---|
-| `mode` | `atRisk` \| `wallets` \| `heatmap` \| `summary` \| `export` \| `alerts` | Default `atRisk`. See [Modes](#modes). |
-| `chain` | `base` \| `ethereum` \| `arbitrum` | Default `base`. One chain per call. |
-| `maxHealthFactor` | number 1–3 | `atRisk` only, inclusive upper bound. Default 1.25. The source feed is an at-risk watchlist (0.10 ≤ HF < 1.30), so anything above 1.30 returns the same rows. |
-| `minDebtUsd` | number ≥ 0 | `atRisk` only. Actor default 1000. |
-| `maxResults` | integer 1–5000 | Row cap for `atRisk` / `export`. **Wrapper default 20.** Also caps the bill. |
-| `walletAddresses` | string[] (≤ 500) | `wallets` mode, required. Wallets missing from the snapshot are reported as not found and are not charged. |
-| `heatmapAsset` | string | `heatmap` mode: asset to shock, matched case-insensitively against that chain's Aave V3 reserves (e.g. `WETH`, `USDC`, `cbBTC`, `cbETH`, `wstETH`, `weETH`, `WBTC`, `ARB`). Other prices are held constant. |
-| `heatmapShocksPct` | number[] (≤ 20), each -50..0 | `heatmap` mode. Default `[-2, -5, -10, -15, -20]`. |
-| `alertTypes` | `hf_below_threshold` \| `became_liquidatable` \| `entered_watchlist` array | `alerts` mode filter. Empty = all types. |
-| `alertsWindowMinutes` | integer 1–60 | `alerts` mode: lookback for the first run, when no cursor is stored. Default 5. |
-| `alertsSince` | ISO-8601 string | `alerts` mode: return alerts newer than this timestamp instead of using the cursor. |
+| Argument              | Type                                                                       | Notes                                                                                                                                                                                                       |
+| --------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                | `atRisk` \| `wallets` \| `heatmap` \| `summary` \| `export` \| `alerts`    | Default `atRisk`. See [Modes](#modes).                                                                                                                                                                      |
+| `chain`               | `base` \| `ethereum` \| `arbitrum`                                         | Default `base`. One chain per call.                                                                                                                                                                         |
+| `maxHealthFactor`     | number 1–3                                                                 | `atRisk` only, inclusive upper bound. Default 1.25. The source feed is an at-risk watchlist (0.10 ≤ HF < 1.30), so anything above 1.30 returns the same rows.                                               |
+| `minDebtUsd`          | number ≥ 0                                                                 | `atRisk` only. Actor default 1000.                                                                                                                                                                          |
+| `maxResults`          | integer 1–5000                                                             | Row cap for `atRisk` / `export`. **Wrapper default 20.** Also caps the bill.                                                                                                                                |
+| `walletAddresses`     | string[] (≤ 500)                                                           | `wallets` mode, required. Wallets missing from the snapshot are reported as not found and are not charged.                                                                                                  |
+| `heatmapAsset`        | string                                                                     | `heatmap` mode: asset to shock, matched case-insensitively against that chain's Aave V3 reserves (e.g. `WETH`, `USDC`, `cbBTC`, `cbETH`, `wstETH`, `weETH`, `WBTC`, `ARB`). Other prices are held constant. |
+| `heatmapShocksPct`    | number[] (≤ 20), each -50..0                                               | `heatmap` mode. Default `[-2, -5, -10, -15, -20]`.                                                                                                                                                          |
+| `alertTypes`          | `hf_below_threshold` \| `became_liquidatable` \| `entered_watchlist` array | `alerts` mode filter. Empty = all types.                                                                                                                                                                    |
+| `alertsWindowMinutes` | integer 1–60                                                               | `alerts` mode: lookback for the first run, when no cursor is stored. Default 5.                                                                                                                             |
+| `alertsSince`         | ISO-8601 string                                                            | `alerts` mode: return alerts newer than this timestamp instead of using the cursor.                                                                                                                         |
 
 Mode-specific arguments are only forwarded to the Actor for the mode that uses them, so a stray argument can never change the cost of a run.
 
 ## Modes
 
-| Mode | Returns | Billed per |
-|---|---|---|
-| `atRisk` | Borrower positions sorted by health factor ascending: `address`, `healthFactor`, `riskBand`, `totalCollateralUsd`, `totalDebtUsd`, `ltvPct`, `collateral[]`, `debt[]`. | row |
-| `wallets` | The same position rows for the addresses you pass. | row returned |
-| `heatmap` | `liquidatableDebtUsd`, `newlyLiquidatableDebtUsd`, `liquidatableBorrowers`, `newlyLiquidatableBorrowers` per shock, plus `base` totals. | snapshot |
-| `summary` | `borrowersWithDebt`, `totalDebtUsd`, `totalCollateralUsd` and HF-band counts (`liquidatable`, `belowHf1_05`, `belowHf1_10`, `belowHf1_25`, `belowHf1_50`). | summary |
-| `alerts` | `alertType` (`hf_below_threshold`, `became_liquidatable`, `entered_watchlist`), `threshold`, `healthFactor`, `previousHealthFactor`, `riskBand`, `previousRiskBand`. | alert row |
-| `export` | Paginated full watchlist export (feature-flagged in the Actor). | 5,000-row page |
+| Mode      | Returns                                                                                                                                                                | Billed per     |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `atRisk`  | Borrower positions sorted by health factor ascending: `address`, `healthFactor`, `riskBand`, `totalCollateralUsd`, `totalDebtUsd`, `ltvPct`, `collateral[]`, `debt[]`. | row            |
+| `wallets` | The same position rows for the addresses you pass.                                                                                                                     | row returned   |
+| `heatmap` | `liquidatableDebtUsd`, `newlyLiquidatableDebtUsd`, `liquidatableBorrowers`, `newlyLiquidatableBorrowers` per shock, plus `base` totals.                                | snapshot       |
+| `summary` | `borrowersWithDebt`, `totalDebtUsd`, `totalCollateralUsd` and HF-band counts (`liquidatable`, `belowHf1_05`, `belowHf1_10`, `belowHf1_25`, `belowHf1_50`).             | summary        |
+| `alerts`  | `alertType` (`hf_below_threshold`, `became_liquidatable`, `entered_watchlist`), `threshold`, `healthFactor`, `previousHealthFactor`, `riskBand`, `previousRiskBand`.   | alert row      |
+| `export`  | Paginated full watchlist export (feature-flagged in the Actor).                                                                                                        | 5,000-row page |
 
 Every row carries `dataAsOf` and `ageSeconds`, so the model can state how fresh a number is. Risk bands are `liquidatable` (HF < 1.0), `critical` (< 1.1), `warning` (< 1.25), `watch` (< 1.5) and `healthy` (≥ 1.5). The source feed is the Aave V3 at-risk watchlist on the selected chain (`coverage.universe = "at-risk-watchlist"`).
 
@@ -156,15 +160,15 @@ How the payload is kept small:
 
 Pay-per-event, charged to the Apify account behind your `APIFY_TOKEN`. There is no subscription and the MCP server itself is free (MIT).
 
-| Event | Standard (`scan_aave_liquidations`) | Premium (`scan_aave_liquidations_premium`) | Charged when |
-|---|---|---|---|
-| `at-risk-position` | $0.005 | $0.02 | per `atRisk` position row |
-| `wallet-lookup` | $0.01 | $0.04 | per `wallets` row returned |
-| `market-summary` | $0.05 | $0.20 | per `summary` row |
-| `heatmap-snapshot` | $0.25 | $1.00 | per `heatmap` snapshot |
-| `alert-delivered` | $0.05 | $0.20 | per `alerts` row |
-| `full-export-page` | $2.00 | $2.00 | per 5,000-row `export` page |
-| `apify-actor-start` | platform default | platform default | once per run |
+| Event               | Standard (`scan_aave_liquidations`) | Premium (`scan_aave_liquidations_premium`) | Charged when                |
+| ------------------- | ----------------------------------- | ------------------------------------------ | --------------------------- |
+| `at-risk-position`  | $0.005                              | $0.02                                      | per `atRisk` position row   |
+| `wallet-lookup`     | $0.01                               | $0.04                                      | per `wallets` row returned  |
+| `market-summary`    | $0.05                               | $0.20                                      | per `summary` row           |
+| `heatmap-snapshot`  | $0.25                               | $1.00                                      | per `heatmap` snapshot      |
+| `alert-delivered`   | $0.05                               | $0.20                                      | per `alerts` row            |
+| `full-export-page`  | $2.00                               | $2.00                                      | per 5,000-row `export` page |
+| `apify-actor-start` | platform default                    | platform default                           | once per run                |
 
 Example: 20 `atRisk` rows on Base costs $0.10 on Standard ($0.40 on Premium). Errors, empty results and empty alert scans are never charged, and a run stops cleanly at your max charge (`status: "stopped_by_charge_limit"`).
 
@@ -172,15 +176,15 @@ Example: 20 `atRisk` rows on Base costs $0.10 on Standard ($0.40 on Premium). Er
 
 Failures come back as an MCP tool result with `isError: true` and one actionable sentence, never as a crash:
 
-| Situation | Message tells you |
-|---|---|
-| Missing or bad `APIFY_TOKEN` | Create a token at the Apify Console and set `APIFY_TOKEN` |
-| 403 | Token lacks permission, or the Actor is not public |
-| 404 | The `syncedge_solutions` Aave Actor was not found — slugs must stay unchanged |
-| 429 | Apify rate limit; retry |
-| `invalid-input` | Which argument the Actor rejected (e.g. a `heatmapAsset` that is not a reserve on that chain) |
-| `wallets` mode without addresses | `walletAddresses` is required (caught before any Apify call) |
-| Run not `SUCCEEDED` | The run status plus a `console.apify.com` link to the run |
+| Situation                        | Message tells you                                                                             |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| Missing or bad `APIFY_TOKEN`     | Create a token at the Apify Console and set `APIFY_TOKEN`                                     |
+| 403                              | Token lacks permission, or the Actor is not public                                            |
+| 404                              | The `syncedge_solutions` Aave Actor was not found — slugs must stay unchanged                 |
+| 429                              | Apify rate limit; retry                                                                       |
+| `invalid-input`                  | Which argument the Actor rejected (e.g. a `heatmapAsset` that is not a reserve on that chain) |
+| `wallets` mode without addresses | `walletAddresses` is required (caught before any Apify call)                                  |
+| Run not `SUCCEEDED`              | The run status plus a `console.apify.com` link to the run                                     |
 
 Start the server with no token and it exits with a one-line hint on stderr:
 
