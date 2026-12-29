@@ -13,6 +13,8 @@ Every tool call runs the [Aave V3 Multichain Liquidation Risk Radar](https://api
 
 [![mcprush](https://img.shields.io/endpoint?url=https%3A%2F%2Fmcprush.com%2Fbadge%2Fsyncedge-aave-v3-liquidation-risk-mcp%2Fshields.json)](https://mcprush.com/to/syncedge-aave-v3-liquidation-risk-mcp?ref=badge)
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/synccode2017-syncedge-aave-mcp-q7f6gw?v=d606e3a5232e79d1118024cd7807b449)](https://m8ven.ai/mcp/synccode2017-syncedge-aave-mcp-q7f6gw?s=readme)
+
 ## Tools
 
 | Tool                             | Apify Actor                                                            | Snapshot age | Price                 |
